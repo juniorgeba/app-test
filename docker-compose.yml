@@ -1,0 +1,47 @@
+services:
+  app:
+    build: .
+    container_name: app-test-php
+    volumes:
+      - .:/var/www
+    networks:
+      - app-test-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: app-test-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - app-test-network
+
+  mariadb:
+    image: mariadb:latest
+    container_name: app-test-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: app_test_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - app_test_db_data:/var/lib/mysql
+    networks:
+      - app-test-network
+
+  redis:
+    image: redis:alpine
+    container_name: app-test-redis
+    networks:
+      - app-test-network
+
+networks:
+  app-test-network:
+    driver: bridge
+
+volumes:
+  app_test_db_data:
